@@ -1,0 +1,42 @@
+name: CI report mail test
+run-name: Mail test · run ${{ inputs.run_id }}
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: UML CI run ID whose results should be mailed
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+jobs:
+  send:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Prepare result email
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.run_id }}
+          SMTP_FROM: ${{ secrets.SMTP_FROM }}
+        run: bash ci/tools/mail-test.sh
+      - name: Send to test recipient
+        env:
+          SMTP_URL: ${{ secrets.SMTP_URL }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          SMTP_FROM: ${{ secrets.SMTP_FROM }}
+        run: |
+          set -euo pipefail
+          : "${SMTP_URL:?Configure SMTP_URL}"
+          : "${SMTP_USER:?Configure SMTP_USER}"
+          : "${SMTP_PASSWORD:?Configure SMTP_PASSWORD}"
+          : "${SMTP_FROM:?Configure SMTP_FROM}"
+          [[ $SMTP_URL == smtps://* || $SMTP_URL == smtp://* ]]
+          curl --fail --silent --show-error --ssl-reqd --connect-timeout 30 --max-time 120 \
+            --url "$SMTP_URL" --user "$SMTP_USER:$SMTP_PASSWORD" \
+            --mail-from "$SMTP_FROM" --mail-rcpt thehajime@gmail.com \
+            --upload-file report.eml

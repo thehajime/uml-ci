@@ -103,3 +103,11 @@ Use shell builtins or call applets through `/bin/busybox`. Look for
 
 - Integrate series discovery and result reporting with KernelCI.
 - Extend guest coverage with UML-relevant kselftests and KUnit suites.
+
+## Test email delivery
+
+Configure repository secrets `SMTP_URL` (e.g. `smtps://smtp.example.org:465`),
+`SMTP_USER`, `SMTP_PASSWORD` and `SMTP_FROM` (a sender address authorized by
+the SMTP provider). Run **CI report mail test** with a completed **UML CI**
+run ID. The workflow sends a plain-text job report to
+`thehajime@gmail.com` and shows the message in its summary.
