@@ -44,7 +44,7 @@ The short title is optional for manual runs.
 - Apply the series once. A successful apply supplies the same commits to both
   builds (MMU and NOMMU). An apply failure skips builds and boots. Each boots with
   ptrace and seccomp in normal, basic time-travel, inf-cpu and external
-  clock modes (16 profiles).
+  clock modes (24 profiles across the root filesystems).
 - Exercise signal delivery, monotonic clocks and vDSO clock calls in the guest.
   MMU also runs the kernel's vDSO gettimeofday selftest.
 - Open the run summary for links to jobs and the first failed step.
@@ -52,14 +52,22 @@ The short title is optional for manual runs.
 
 ## Boot profiles
 
-- MMU / ptrace / normal
-- MMU / ptrace / basic
-- MMU / ptrace / inf-cpu
-- MMU / ptrace / ext
-- MMU / seccomp / normal
-- MMU / seccomp / basic
-- MMU / seccomp / inf-cpu
-- MMU / seccomp / ext
+- MMU (Alpine) / ptrace / normal
+- MMU (Alpine) / ptrace / basic
+- MMU (Alpine) / ptrace / inf-cpu
+- MMU (Alpine) / ptrace / ext
+- MMU (Alpine) / seccomp / normal
+- MMU (Alpine) / seccomp / basic
+- MMU (Alpine) / seccomp / inf-cpu
+- MMU (Alpine) / seccomp / ext
+- MMU (Debian) / ptrace / normal
+- MMU (Debian) / ptrace / basic
+- MMU (Debian) / ptrace / inf-cpu
+- MMU (Debian) / ptrace / ext
+- MMU (Debian) / seccomp / normal
+- MMU (Debian) / seccomp / basic
+- MMU (Debian) / seccomp / inf-cpu
+- MMU (Debian) / seccomp / ext
 - NOMMU / ptrace / normal
 - NOMMU / ptrace / basic
 - NOMMU / ptrace / inf-cpu
@@ -79,6 +87,10 @@ shell tests under `/tests`, and the smoke and vDSO test binaries. MMU also
 includes the static vDSO gettimeofday selftest. Init mounts procfs and
 powers off the guest after the tests.
 
+The MMU kernel also boots a minimal Debian trixie rootfs with Debian dash,
+glibc and its loader from the pinned official slim image. The guest uses
+static BusyBox for mount and poweroff and runs the same tests.
+
 ## Add a boot test
 
 Use [00-boot.sh](ci/tests/00-boot.sh) as a minimal example. Add a POSIX shell
@@ -91,8 +103,3 @@ Use shell builtins or call applets through `/bin/busybox`. Look for
 
 - Integrate series discovery and result reporting with KernelCI.
 - Extend guest coverage with UML-relevant kselftests and KUnit suites.
-- Add an MMU-only distribution matrix by building the kernel once per memory
-  mode and packaging a separate rootfs artifact per supported (mode, distro)
-  pair. Start with Alpine and Debian on MMU, keeping Alpine on NOMMU.
-  Build or package guest binaries with the matching loader and libraries,
-  then reuse each kernel across all rootfs and clock/backend combinations.

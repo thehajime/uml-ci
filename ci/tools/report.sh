@@ -21,8 +21,8 @@ if ! jq -e 'any(.jobs[]; .name == "apply" and .conclusion == "success")' "$jobs"
 	echo 'Kernel builds and boot tests were skipped.'
 	exit 0
 fi
-for mode in mmu nommu; do
-	printf '\n### %s\n\nBuild %s\n\n' "${mode^^}" "$(result "build / $mode")"
+for mode in mmu mmu-debian nommu; do
+	printf '\n### %s\n\nBuild %s\n\n' "${mode^^}" "$(result "build / ${mode%-debian}")"
 	echo '| Backend | Normal | Basic | Inf-cpu | Ext |'
 	echo '|---|---|---|---|---|'
 	for backend in ptrace seccomp; do

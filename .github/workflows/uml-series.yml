@@ -137,6 +137,17 @@ jobs:
             root.ext4
             release
           retention-days: 1
+      - name: Package Debian MMU rootfs
+        if: matrix.mode == 'mmu'
+        run: |
+          sudo apt-get install -y busybox-static
+          bash ci/tools/debian-rootfs.sh
+      - uses: actions/upload-artifact@v7
+        if: matrix.mode == 'mmu'
+        with:
+          name: image-mmu-debian
+          path: debian-image/
+          retention-days: 1
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -152,7 +163,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mode: [mmu, nommu]
+        mode: [mmu, mmu-debian, nommu]
         backend: [ptrace, seccomp]
         clock: [normal, basic, inf-cpu, ext]
     steps:
