@@ -22,14 +22,16 @@ if ! jq -e 'any(.jobs[]; .name == "apply" and .conclusion == "success")' "$jobs"
 	exit 0
 fi
 for mode in mmu mmu-debian nommu; do
-	printf '\n### %s\n\nBuild %s\n\n' "${mode^^}" "$(result "build / ${mode%-debian}")"
+  for link in dynamic static; do
+	printf '\n### %s / %s\n\nBuild %s\n\n' "${mode^^}" "$link" "$(result "build / ${mode%-debian} / $link")"
 	echo '| Backend | Normal | Basic | Inf-cpu | Ext |'
 	echo '|---|---|---|---|---|'
 	for backend in ptrace seccomp; do
 		printf '| %s |' "$backend"
 		for clock in normal basic inf-cpu ext; do
-			printf ' %s |' "$(result "$mode / $backend / $clock")"
+			printf ' %s |' "$(result "$mode / $link / $backend / $clock")"
 		done
 		printf '\n'
 	done
+done
 done

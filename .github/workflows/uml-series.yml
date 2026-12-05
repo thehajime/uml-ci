@@ -104,11 +104,12 @@ jobs:
     needs: [prepare, apply]
     runs-on: ubuntu-24.04
     timeout-minutes: 45
-    name: build / ${{ matrix.mode }}
+    name: build / ${{ matrix.mode }} / ${{ matrix.link }}
     strategy:
       fail-fast: false
       matrix:
         mode: [mmu, nommu]
+        link: [dynamic, static]
     env:
       SHA: ${{ needs.prepare.outputs.sha }}
     steps:
@@ -128,10 +129,10 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y flex bison libelf-dev libssl-dev bc musl-tools
-          bash ci/tools/build.sh "${{ matrix.mode }}"
+          bash ci/tools/build.sh "${{ matrix.mode }}" "${{ matrix.link }}"
       - uses: actions/upload-artifact@v7
         with:
-          name: image-${{ matrix.mode }}
+          name: image-${{ matrix.mode }}-${{ matrix.link }}
           path: |
             build/linux
             root.ext4
@@ -145,13 +146,13 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: matrix.mode == 'mmu'
         with:
-          name: image-mmu-debian
+          name: image-mmu-debian-${{ matrix.link }}
           path: debian-image/
           retention-days: 1
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: build-${{ matrix.mode }}
+          name: build-${{ matrix.mode }}-${{ matrix.link }}
           path: results/
 
   boot:
@@ -159,11 +160,12 @@ jobs:
     if: ${{ !cancelled() && needs.apply.result == 'success' && needs.build.result != 'skipped' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
-    name: ${{ matrix.mode }} / ${{ matrix.backend }} / ${{ matrix.clock }}
+    name: ${{ matrix.mode }} / ${{ matrix.link }} / ${{ matrix.backend }} / ${{ matrix.clock }}
     strategy:
       fail-fast: false
       matrix:
         mode: [mmu, mmu-debian, nommu]
+        link: [dynamic, static]
         backend: [ptrace, seccomp]
         clock: [normal, basic, inf-cpu, ext]
     steps:
@@ -172,13 +174,13 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@v8
         with:
-          name: image-${{ matrix.mode }}
+          name: image-${{ matrix.mode }}-${{ matrix.link }}
       - name: Boot guest and run tests
         run: bash ci/tools/boot.sh "${{ matrix.mode }}" "${{ matrix.backend }}" "${{ matrix.clock }}"
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: ${{ matrix.mode }}-${{ matrix.backend }}-${{ matrix.clock }}
+          name: ${{ matrix.mode }}-${{ matrix.link }}-${{ matrix.backend }}-${{ matrix.clock }}
           path: results/
 
   report:

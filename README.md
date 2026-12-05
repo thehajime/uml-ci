@@ -44,7 +44,7 @@ The short title is optional for manual runs.
 - Apply the series once. A successful apply supplies the same commits to both
   builds (MMU and NOMMU). An apply failure skips builds and boots. Each boots with
   ptrace and seccomp in normal, basic time-travel, inf-cpu and external
-  clock modes (24 profiles across the root filesystems).
+  clock modes (48 profiles across the root filesystems and kernel link modes).
 - Exercise signal delivery, monotonic clocks and vDSO clock calls in the guest.
   MMU also runs the kernel's vDSO gettimeofday selftest.
 - Open the run summary for links to jobs and the first failed step.
@@ -111,3 +111,10 @@ Configure repository secrets `SMTP_URL` (e.g. `smtps://smtp.example.org:465`),
 the SMTP provider). Run **CI report mail test** with a completed **UML CI**
 run ID. The workflow sends a plain-text job report to
 `thehajime@gmail.com` and shows the message in its summary.
+
+## UML executable linkage
+
+All listed boot profiles run with both dynamic and static UML executables
+(48 boot jobs). The build matrix has four jobs: MMU/NOMMU × dynamic/static.
+Each build explicitly sets CONFIG_STATIC_LINK and checks the resulting ELF
+interpreter header. The report groups results by rootfs and link mode.

@@ -2,6 +2,12 @@
 # Run from a scratch directory containing the kernel checkout in linux/.
 set -euo pipefail
 mode=$1
+link=${2:-dynamic}
+case $link in
+static) link_setting=-e ;;
+dynamic) link_setting=-d ;;
+*) echo "Invalid link mode: $link" >&2; exit 2 ;;
+esac
 guest=$(cd "$(dirname "$0")/../tests" && pwd)
 out=$PWD/build
 mkdir -p results
@@ -16,7 +22,13 @@ if [[ $mode == nommu ]]; then
 	image='ghcr.io/thehajime/alpine@sha256:cb6faeaacad2fd6da516b092723c741acd1c5e55a99fab8a7dc1cd60602067e4'
 fi
 linux/scripts/config --file "$out/.config" "$setting" MMU -d SMP -d RAID6_PQ_BENCHMARK -e UML_TIME_TRAVEL_SUPPORT -d MODULES -d DEBUG_INFO_DWARF_TOOLCHAIN_DEFAULT -e DEBUG_INFO_NONE -e BINFMT_ELF_FDPIC
+linux/scripts/config --file "$out/.config" "$link_setting" STATIC_LINK
 "${kmake[@]}" olddefconfig
+if [[ $link == static ]]; then
+	grep -Fxq CONFIG_STATIC_LINK=y "$out/.config"
+else
+	grep -Fxq "# CONFIG_STATIC_LINK is not set" "$out/.config"
+fi
 cp "$out/.config" results/config
 grep -Fxq "$expected" results/config
 grep -Fxq CONFIG_UML_TIME_TRAVEL_SUPPORT=y results/config
@@ -32,6 +44,12 @@ if ! "${kmake[@]}" -j"$(nproc)" linux 2>&1 | tee results/build.log; then
 	exit 1
 fi
 echo "::endgroup::"
+readelf -l "$out/linux" > results/elf-program-headers
+if [[ $link == static ]]; then
+	! grep -q INTERP results/elf-program-headers
+else
+	grep -q INTERP results/elf-program-headers
+fi
 
 # Copy only the guest loader and BusyBox from the pinned image.
 mkdir -p root/{bin,dev,lib,proc,tests}
