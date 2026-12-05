@@ -155,37 +155,63 @@ jobs:
           name: build-${{ matrix.mode }}-${{ matrix.link }}
           path: results/
 
-  boot:
+  boot-mmu-dynamic:
+    name: MMU Alpine / dynamic
     needs: [apply, build]
     if: ${{ !cancelled() && needs.apply.result == 'success' && needs.build.result != 'skipped' }}
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    name: ${{ matrix.mode }} / ${{ matrix.link }} / ${{ matrix.backend }} / ${{ matrix.clock }}
-    strategy:
-      fail-fast: false
-      matrix:
-        mode: [mmu, mmu-debian, nommu]
-        link: [dynamic, static]
-        backend: [ptrace, seccomp]
-        clock: [normal, basic, inf-cpu, ext]
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          persist-credentials: false
-      - uses: actions/download-artifact@v8
-        with:
-          name: image-${{ matrix.mode }}-${{ matrix.link }}
-      - name: Boot guest and run tests
-        run: bash ci/tools/boot.sh "${{ matrix.mode }}" "${{ matrix.backend }}" "${{ matrix.clock }}"
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: ${{ matrix.mode }}-${{ matrix.link }}-${{ matrix.backend }}-${{ matrix.clock }}
-          path: results/
+    uses: ./.github/workflows/uml-boot.yml
+    with:
+      mode: mmu
+      link: dynamic
+
+  boot-mmu-static:
+    name: MMU Alpine / static
+    needs: [apply, build]
+    if: ${{ !cancelled() && needs.apply.result == 'success' && needs.build.result != 'skipped' }}
+    uses: ./.github/workflows/uml-boot.yml
+    with:
+      mode: mmu
+      link: static
+
+  boot-mmu-debian-dynamic:
+    name: MMU Debian / dynamic
+    needs: [apply, build]
+    if: ${{ !cancelled() && needs.apply.result == 'success' && needs.build.result != 'skipped' }}
+    uses: ./.github/workflows/uml-boot.yml
+    with:
+      mode: mmu-debian
+      link: dynamic
+
+  boot-mmu-debian-static:
+    name: MMU Debian / static
+    needs: [apply, build]
+    if: ${{ !cancelled() && needs.apply.result == 'success' && needs.build.result != 'skipped' }}
+    uses: ./.github/workflows/uml-boot.yml
+    with:
+      mode: mmu-debian
+      link: static
+
+  boot-nommu-dynamic:
+    name: NOMMU Alpine / dynamic
+    needs: [apply, build]
+    if: ${{ !cancelled() && needs.apply.result == 'success' && needs.build.result != 'skipped' }}
+    uses: ./.github/workflows/uml-boot.yml
+    with:
+      mode: nommu
+      link: dynamic
+
+  boot-nommu-static:
+    name: NOMMU Alpine / static
+    needs: [apply, build]
+    if: ${{ !cancelled() && needs.apply.result == 'success' && needs.build.result != 'skipped' }}
+    uses: ./.github/workflows/uml-boot.yml
+    with:
+      mode: nommu
+      link: static
 
   report:
     name: Report summary
-    needs: [prepare, apply, checkpatch, build, boot]
+    needs: [prepare, apply, checkpatch, build, boot-mmu-dynamic, boot-mmu-static, boot-mmu-debian-dynamic, boot-mmu-debian-static, boot-nommu-dynamic, boot-nommu-static]
     if: always()
     runs-on: ubuntu-24.04
     permissions:

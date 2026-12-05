@@ -121,3 +121,7 @@ interpreter header. The report groups results by rootfs and link mode.
 
 Checkpatch warnings appear as annotations. Errors and checkpatch execution
 failures fail the checkpatch job.
+
+Boot jobs are grouped into six reusable workflow calls: MMU Alpine, MMU Debian
+and NOMMU Alpine, each with dynamic and static UML linkage. Each group runs
+eight backend/clock combinations, with individual job logs and results.

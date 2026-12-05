@@ -1,0 +1,40 @@
+name: UML boot profiles
+on:
+  workflow_call:
+    inputs:
+      mode:
+        required: true
+        type: string
+      link:
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  boot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    name: ${{ matrix.backend }} / ${{ matrix.clock }}
+    strategy:
+      fail-fast: false
+      matrix:
+        backend: [ptrace, seccomp]
+        clock: [normal, basic, inf-cpu, ext]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: image-${{ inputs.mode }}-${{ inputs.link }}
+      - name: Boot guest and run tests
+        env:
+          MODE: ${{ inputs.mode }}
+          BACKEND: ${{ matrix.backend }}
+          CLOCK: ${{ matrix.clock }}
+        run: bash ci/tools/boot.sh "$MODE" "$BACKEND" "$CLOCK"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: ${{ inputs.mode }}-${{ inputs.link }}-${{ matrix.backend }}-${{ matrix.clock }}
+          path: results/
