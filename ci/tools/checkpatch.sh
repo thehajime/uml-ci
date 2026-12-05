@@ -4,7 +4,14 @@ mkdir patches
 git mailsplit -opatches series.mbox
 status=0
 for patch in "$PWD"/patches/*; do
-	(cd linux && scripts/checkpatch.pl --no-color "$patch") > checkpatch.log 2>&1 || status=1
+	rc=0
+	(cd linux && scripts/checkpatch.pl --no-color "$patch") > checkpatch.log 2>&1 || rc=$?
+	# checkpatch returns 1 for warnings too. Accept only a complete zero-error report.
+	if (( rc != 0 )) && { (( rc != 1 )) ||
+	   ! grep -Eq '^total: 0 errors,' checkpatch.log ||
+	   grep -q '^ERROR:' checkpatch.log; }; then
+		status=1
+	fi
 	while IFS= read -r line; do
 		printf '  %s\n' "$line"
 		case $line in

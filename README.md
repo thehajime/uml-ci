@@ -118,3 +118,6 @@ All listed boot profiles run with both dynamic and static UML executables
 (48 boot jobs). The build matrix has four jobs: MMU/NOMMU × dynamic/static.
 Each build explicitly sets CONFIG_STATIC_LINK and checks the resulting ELF
 interpreter header. The report groups results by rootfs and link mode.
+
+Checkpatch warnings appear as annotations. Errors and checkpatch execution
+failures fail the checkpatch job.
