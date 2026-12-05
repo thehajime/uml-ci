@@ -14,7 +14,7 @@ jobs:
   boot:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
-    name: ${{ matrix.backend }} / ${{ matrix.clock }}
+    name: ${{ matrix.backend }} · ${{ matrix.clock }}
     strategy:
       fail-fast: false
       matrix:

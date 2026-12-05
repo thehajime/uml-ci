@@ -34,7 +34,7 @@ for mode in mmu mmu-debian nommu; do
 	for backend in ptrace seccomp; do
 		printf '| %s |' "$backend"
 		for clock in normal basic inf-cpu ext; do
-			printf ' %s |' "$(result "$label / $link / $backend / $clock")"
+			printf ' %s |' "$(result "$label · $link / $backend · $clock")"
 		done
 		printf '\n'
 	done

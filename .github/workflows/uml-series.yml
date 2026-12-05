@@ -156,7 +156,7 @@ jobs:
           path: results/
 
   boot-mmu-dynamic:
-    name: MMU Alpine / dynamic
+    name: MMU Alpine · dynamic
     needs: [apply, build]
     if: ${{ !cancelled() && needs.apply.result == 'success' && needs.build.result != 'skipped' }}
     uses: ./.github/workflows/uml-boot.yml
@@ -165,7 +165,7 @@ jobs:
       link: dynamic
 
   boot-mmu-static:
-    name: MMU Alpine / static
+    name: MMU Alpine · static
     needs: [apply, build]
     if: ${{ !cancelled() && needs.apply.result == 'success' && needs.build.result != 'skipped' }}
     uses: ./.github/workflows/uml-boot.yml
@@ -174,7 +174,7 @@ jobs:
       link: static
 
   boot-mmu-debian-dynamic:
-    name: MMU Debian / dynamic
+    name: MMU Debian · dynamic
     needs: [apply, build]
     if: ${{ !cancelled() && needs.apply.result == 'success' && needs.build.result != 'skipped' }}
     uses: ./.github/workflows/uml-boot.yml
@@ -183,7 +183,7 @@ jobs:
       link: dynamic
 
   boot-mmu-debian-static:
-    name: MMU Debian / static
+    name: MMU Debian · static
     needs: [apply, build]
     if: ${{ !cancelled() && needs.apply.result == 'success' && needs.build.result != 'skipped' }}
     uses: ./.github/workflows/uml-boot.yml
@@ -192,7 +192,7 @@ jobs:
       link: static
 
   boot-nommu-dynamic:
-    name: NOMMU Alpine / dynamic
+    name: NOMMU Alpine · dynamic
     needs: [apply, build]
     if: ${{ !cancelled() && needs.apply.result == 'success' && needs.build.result != 'skipped' }}
     uses: ./.github/workflows/uml-boot.yml
@@ -201,7 +201,7 @@ jobs:
       link: dynamic
 
   boot-nommu-static:
-    name: NOMMU Alpine / static
+    name: NOMMU Alpine · static
     needs: [apply, build]
     if: ${{ !cancelled() && needs.apply.result == 'success' && needs.build.result != 'skipped' }}
     uses: ./.github/workflows/uml-boot.yml
