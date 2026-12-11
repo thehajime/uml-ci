@@ -3,7 +3,8 @@
 set -euo pipefail
 guest=$(cd "$(dirname "$0")/../tests" && pwd)
 image=debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
-cid=$(docker create "$image" /bin/sh)
+bash "$(dirname "$0")/pull-image.sh" "$image"
+cid=$(docker create --pull=never "$image" /bin/sh)
 trap 'docker rm "$cid" >/dev/null' EXIT
 mkdir -p debian-root/{bin,lib64,lib/x86_64-linux-gnu,etc,dev,proc,tests} debian-image/build
 docker cp -L "$cid:/bin/dash" debian-root/bin/sh

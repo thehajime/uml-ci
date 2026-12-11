@@ -46,6 +46,7 @@ while IFS= read -r id; do
 	0) ;;
 	42) continue ;; # First patch already belongs to a cover letter.
 	*) printf 'Series pending (%s): %s\n' "$rc" "$id"
+	   tail -30 series-check.log
 	   echo "$id" >> remaining
 	   continue ;;
 	esac

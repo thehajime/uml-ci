@@ -53,7 +53,8 @@ fi
 
 # Copy only the guest loader and BusyBox from the pinned image.
 mkdir -p root/{bin,dev,lib,proc,tests}
-cid=$(docker create "$image" /bin/sh)
+bash "$(dirname "$0")/pull-image.sh" "$image"
+cid=$(docker create --pull=never "$image" /bin/sh)
 trap 'docker rm "$cid" >/dev/null' EXIT
 docker cp -L "$cid:/bin/busybox" root/bin/busybox
 docker cp -L "$cid:/lib/ld-musl-x86_64.so.1" root/lib/ld-musl-x86_64.so.1
