@@ -125,3 +125,8 @@ failures fail the checkpatch job.
 Boot jobs are grouped into six reusable workflow calls: MMU Alpine, MMU Debian
 and NOMMU Alpine, each with dynamic and static UML linkage. Each group runs
 eight backend/clock combinations, with individual job logs and results.
+
+Series are assembled from the shared lore archive (all mailing lists) so that
+patches copied only to other lists are included. Automatic discovery still
+watches linux-um. The root Message-ID, revision and expected patch count
+continue to identify and validate the complete series.

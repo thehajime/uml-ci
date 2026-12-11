@@ -7,7 +7,8 @@ mid=${mid%>}
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 mkdir "$tmp/messages" "$tmp/selected"
-curl -gfLsS --retry 3 --max-time 120 "https://lore.kernel.org/linux-um/$mid/t.mbox.gz" |
+# Cross-list series may have only some patches copied to linux-um.
+curl -gfLsS --retry 3 --max-time 120 "https://lore.kernel.org/all/$mid/t.mbox.gz" |
 	gzip -dc > "$tmp/thread"
 git mailsplit -o"$tmp/messages" "$tmp/thread" >/dev/null
 
