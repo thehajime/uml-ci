@@ -130,3 +130,19 @@ Series are assembled from the shared lore archive (all mailing lists) so that
 patches copied only to other lists are included. Automatic discovery still
 watches linux-um. The root Message-ID, revision and expected patch count
 continue to identify and validate the complete series.
+
+## mmap and mremap kselftests
+
+Each boot profile runs the submitted kernel tree's
+`tools/testing/selftests/nommu/nommu_mmap_test.c` and
+`nommu_mremap_test.c`. Both detect MMU/NOMMU through procfs and select the
+matching expectations. Anonymous and file mappings, MAP_FIXED, partial
+unmaps, and mremap shrink/growth are covered with page-sized allocations.
+Alpine binaries use musl; Debian binaries use glibc.
+
+A fresh guest-only ramfs at `/tmp` supplies writable test files.
+Each binary has a 30-second timeout. TAP and the final suite records stay in
+the boot console, and `selftests.tsv` is included in each profile artifact.
+The summary shows PASS/FAIL/SKIP with passed/failed/skipped case counts.
+Exit code 4 is SKIP; failures, timeouts and missing results fail the job.
+Older kernel trees without these sources report SKIP for the absent suite.

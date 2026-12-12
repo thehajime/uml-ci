@@ -5,6 +5,10 @@ if [ -r /etc/os-release ]; then
 	echo "Guest userspace: $PRETTY_NAME"
 fi
 status=PASS
+if ! /bin/busybox mount -t ramfs ramfs /tmp; then
+	echo 'FAIL mount selftest scratch ramfs'
+	status=FAIL
+fi
 for test in /tests/*.sh; do
 	if "$test"; then
 		echo "PASS ${test##*/}"

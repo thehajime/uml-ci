@@ -45,7 +45,11 @@ fi
 echo "::group::Boot $mode / $backend / $timing"
 { printf '%q ' "$out/linux" "${args[@]}"; printf '\n'; } | tee "results/$backend.cmd"
 log=results/$backend.log
-TMPDIR="$PWD/run-tmp" timeout -k 10 150 "$out/linux" "${args[@]}" </dev/null 2>&1 | tee "$log"
+rc=0
+TMPDIR="$PWD/run-tmp" timeout -k 10 150 "$out/linux" "${args[@]}" </dev/null 2>&1 | tee "$log" || rc=$?
+tr -d '\r' < "$log" | awk -f "$(dirname "$0")/collect-selftests.awk" > results/selftests.tsv
+cat results/selftests.tsv
+(( rc == 0 ))
 tr -d '\r' < "$log" | grep -Fx "UML-CI $release PASS"
 if grep -E 'Kernel panic|Oops:|BUG:|WARNING: CPU:' "$log"; then
 	exit 1

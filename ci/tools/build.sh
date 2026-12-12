@@ -52,7 +52,7 @@ else
 fi
 
 # Copy only the guest loader and BusyBox from the pinned image.
-mkdir -p root/{bin,dev,lib,proc,tests}
+mkdir -p root/{bin,dev,lib,proc,tests,tmp}
 bash "$(dirname "$0")/pull-image.sh" "$image"
 cid=$(docker create --pull=never "$image" /bin/sh)
 trap 'docker rm "$cid" >/dev/null' EXIT
@@ -73,5 +73,6 @@ if [[ $mode == mmu ]]; then
 	gcc -static -O2 -I"$tests" "$tests/vDSO/vdso_test_gettimeofday.c" \
 		"$tests/vDSO/parse_vdso.c" -o root/vdso-test
 fi
+bash "$(dirname "$0")/build-selftests.sh" root musl-gcc
 truncate -s 32M root.ext4
 mkfs.ext4 -q -F -d root root.ext4
